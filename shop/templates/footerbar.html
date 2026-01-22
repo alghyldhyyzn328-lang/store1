@@ -1,0 +1,40 @@
+{% load static %}
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>⚡ ElectroShop</h3>
+                <p>Your trusted electronics store for the latest gadgets and technology.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{% url 'home' %}">Home</a></li>
+                    <li><a href="{% url 'product' %}">Products</a></li>
+                    <li><a href="{% url 'cart' %}">Cart</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Categories</h4>
+                <ul>
+                    <li><a href="{% url 'product' %}?category=smartphones">Smartphones</a></li>
+                    <li><a href="{% url 'product' %}?category=laptops">Laptops</a></li>
+                    <li><a href="{% url 'product' %}?category=headphones">Headphones</a></li>
+                    <li><a href="{% url 'product' %}?category=monitors">Monitors</a></li>
+                    <li><a href="{% url 'product' %}?category=cameras">Cameras</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact Us</h4>
+                <ul>
+                    <li>📧 info@electroshop.com</li>
+                    <li>📞 +1 (555) 123-4567</li>
+                    <li>📍 123 Tech Street, Silicon Valley</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 ElectroShop. All rights reserved.</p>
+        </div>
+    </div>
+</footer>

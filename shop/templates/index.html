@@ -1,0 +1,111 @@
+{% extends "main.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- Hero Slider -->
+<section class="hero-slider">
+    <div class="slider-container">
+        <div class="slide active">
+            <div class="slide-content">
+                <h2>Latest Electronics</h2>
+                <p>Discover the newest gadgets and technology</p>
+                <a href="{% url 'product' %}" class="btn btn-primary">Shop Now</a>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Premium Smartphones</h2>
+                <p>Get the best deals on flagship phones</p>
+                <a href="{% url 'product' %}?category=smartphones" class="btn btn-primary">View Phones</a>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-content">
+                <h2>Gaming Laptops</h2>
+                <p>Powerful performance for gaming and work</p>
+                <a href="{% url 'product' %}?category=laptops" class="btn btn-primary">View Laptops</a>
+            </div>
+        </div>
+    </div>
+    <button class="slider-btn prev" id="prevSlide">❮</button>
+    <button class="slider-btn next" id="nextSlide">❯</button>
+    <div class="slider-dots" id="sliderDots"></div>
+</section>
+
+<!-- Categories Section -->
+<section class="categories">
+    <div class="container">
+        <h2 class="section-title">Shop by Category</h2>
+        <div class="categories-grid">
+            <a href="{% url 'product' %}?category=smartphones" class="category-card">
+                <div class="category-icon">📱</div>
+                <h3>Smartphones</h3>
+            </a>
+            <a href="{% url 'product' %}?category=laptops" class="category-card">
+                <div class="category-icon">💻</div>
+                <h3>Laptops</h3>
+            </a>
+            <a href="{% url 'product' %}?category=headphones" class="category-card">
+                <div class="category-icon">🎧</div>
+                <h3>Headphones</h3>
+            </a>
+            <a href="{% url 'product' %}?category=cameras" class="category-card">
+                <div class="category-icon">📷</div>
+                <h3>Cameras</h3>
+            </a>
+            <a href="{% url 'product' %}?category=monitors" class="category-card">
+                <div class="category-icon">🖥️</div>
+                <h3>Monitors</h3>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Best Sellers Section -->
+<section class="best-sellers">
+    <div class="container">
+        <h2 class="section-title">Featured Products</h2>
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{% url 'product' %}" class="btn btn-primary">View All Products</a>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Cart functionality
+    function addToCart(productId, productName, productPrice) {
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        
+        const existingItem = cart.find(item => item.id === productId);
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cart.push({
+                id: productId,
+                name: productName,
+                price: productPrice,
+                quantity: 1
+            });
+        }
+        
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartCount();
+        alert(`${productName} added to cart!`);
+    }
+
+    function updateCartCount() {
+        const cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const cartCountElement = document.getElementById('cartCount');
+        if (cartCountElement) {
+            cartCountElement.textContent = totalItems;
+        }
+    }
+
+    // Initialize cart count on page load
+    updateCartCount();
+</script>
+
+{% endblock %}

@@ -1,0 +1,33 @@
+{% load static %}
+
+ <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>⚡ ElectroShop</h1>
+                </div>
+                <nav class="nav">
+                    <ul class="nav-list">
+                        <li><a href="{% url 'home' %}">Home</a></li>
+                        <li><a href="{% url 'product' %}">Products</a></li>
+                        <li><a href="{% url 'manage_products' %}">Manage</a></li>
+                    </ul>
+                </nav>
+                <div class="header-actions">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Search products...">
+                        <button id="searchBtn">🔍</button>
+                    </div>
+                    <a href="{% url 'cart' %}" class="cart-icon">
+                        🛒
+                        <span class="cart-count" id="cartCount">0</span>
+                    </a>
+                    <a href="{% url 'login' %}" class="login-icon">
+                        login
+                        <span class="login-count" id="login">0</span>
+                    </a>
+                
+                </div>
+            </div>
+        </div>
+    </header>

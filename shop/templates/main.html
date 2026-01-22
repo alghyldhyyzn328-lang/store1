@@ -1,0 +1,35 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon.png" type="image/png">
+    <title>ElectroShop - Your Electronics Store</title>
+    <link rel="stylesheet" href="{% static 'style.css'%}">
+</head>
+
+<body>
+
+{% include "navbar.html" %}
+<main>
+{% block content %}
+
+
+
+{% endblock  %}
+</main>
+
+{% include "footerbar.html" %}
+
+
+<script> const STATIC_URL ="{% static '' %}";
+</script>
+
+<script src="{% static 'product-data.js'%}"></script>
+    <script src="{% static 'script.js'%}"></script>
+</body>
+
+</html>

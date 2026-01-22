@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - ElectroShop</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <div class="products-page">
+        <div class="container">
+            <div class="products-layout">
+                <!-- Sidebar Filters -->
+                <aside class="filters-sidebar">
+                    <h3>Filters</h3>
+                    
+                    <div class="filter-section">
+                        <h4>Category</h4>
+                        <ul class="filter-list">
+                            <li><a href="{% url 'product' %}" class="{% if not selected_category %}active{% endif %}">All Products</a></li>
+                            {% for value, label in categories %}
+                            <li><a href="{% url 'product' %}?category={{ value }}" class="{% if selected_category == value %}active{% endif %}">{{ label }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    
+                    <div class="filter-section">
+                        <h4>Price Range</h4>
+                        <div class="price-range">
+                            <input type="range" min="0" max="5000" value="5000" id="priceRange">
+                            <span id="priceValue">$0 - $5000</span>
+                        </div>
+                    </div>
+                    
+                    <div class="filter-section">
+                        <h4>Sort By</h4>
+                        <select id="sortBy" class="sort-select">
+                            <option value="featured">Featured</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="name">Name: A to Z</option>
+                        </select>
+                    </div>
+                </aside>
+
+                <!-- Products Grid -->
+                <div class="products-content">
+                    <div class="products-header">
+                        <h2>
+                            {% if selected_category %}
+                                {{ selected_category|title }} Products
+                            {% else %}
+                                All Products
+                            {% endif %}
+                        </h2>
+                        <p class="products-count">{{ products|length }} product{{ products|length|pluralize }} found</p>
+                    </div>
+
+                    <div class="products-grid" id="productsGrid">
+                        {% if products %}
+                            {% for product in products %}
+                            <div class="product-card" data-category="{{ product.category }}" data-price="{{ product.price }}" data-name="{{ product.name }}">
+                                <div class="product-image">
+                                    {% if product.image %}
+                                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                                    {% else %}
+                                        <img src="{% static 'assets/placeholder.jpg' %}" alt="{{ product.name }}">
+                                    {% endif %}
+                                    {% if product.stock < 10 and product.stock > 0 %}
+                                        <span class="badge low-stock">Only {{ product.stock }} left</span>
+                                    {% elif product.stock == 0 %}
+                                        <span class="badge out-of-stock">Out of Stock</span>
+                                    {% endif %}
+                                </div>
+                                <div class="product-info">
+                                    <div class="product-category">{{ product.get_category_display }}</div>
+                                    <h3 class="product-name">{{ product.name }}</h3>
+                                    <p class="product-brand">{{ product.brand }}</p>
+                                    <div class="product-footer">
+                                        <span class="product-price">${{ product.price }}</span>
+                                        {% if product.stock > 0 %}
+                                            <button class="btn-add-cart" onclick="addToCart({{ product.id }}, '{{ product.name }}', {{ product.price }})">
+                                                Add to Cart
+                                            </button>
+                                        {% else %}
+                                            <button class="btn-add-cart" disabled style="background: #ccc; cursor: not-allowed;">
+                                                Out of Stock
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="no-products">
+                                <h3>No products available</h3>
+                                <p>Check back later for new products!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'footerbar.html' %}
+
+    <script src="{% static 'script.js' %}"></script>
+    <script>
+        // Cart functionality
+        function addToCart(productId, productName, productPrice) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    id: productId,
+                    name: productName,
+                    price: productPrice,
+                    quantity: 1
+                });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            alert(`${productName} added to cart!`);
+        }
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const cartCountElement = document.getElementById('cartCount');
+            if (cartCountElement) {
+                cartCountElement.textContent = totalItems;
+            }
+        }
+
+        // Initialize cart count on page load
+        updateCartCount();
+
+        // Price range filter
+        const priceRange = document.getElementById('priceRange');
+        const priceValue = document.getElementById('priceValue');
+        
+        if (priceRange && priceValue) {
+            priceRange.addEventListener('input', function() {
+                priceValue.textContent = `$0 - $${this.value}`;
+                filterProducts();
+            });
+        }
+
+        // Sort functionality
+        const sortBy = document.getElementById('sortBy');
+        if (sortBy) {
+            sortBy.addEventListener('change', function() {
+                sortProducts(this.value);
+            });
+        }
+
+        function filterProducts() {
+            const maxPrice = parseFloat(priceRange.value);
+            const productCards = document.querySelectorAll('.product-card');
+            
+            productCards.forEach(card => {
+                const price = parseFloat(card.dataset.price);
+                if (price <= maxPrice) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function sortProducts(sortType) {
+            const productsGrid = document.getElementById('productsGrid');
+            const productCards = Array.from(document.querySelectorAll('.product-card'));
+            
+            productCards.sort((a, b) => {
+                switch(sortType) {
+                    case 'price-low':
+                        return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+                    case 'price-high':
+                        return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+                    case 'name':
+                        return a.dataset.name.localeCompare(b.dataset.name);
+                    default:
+                        return 0;
+                }
+            });
+            
+            productCards.forEach(card => productsGrid.appendChild(card));
+        }
+    </script>
+</body>
+</html>
