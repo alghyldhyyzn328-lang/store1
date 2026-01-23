@@ -1,15 +1,20 @@
 from django.shortcuts import render, redirect, get_object_or_404
-
+from django.http import HttpResponse
 from django.contrib import messages
 from .models import *
 from .forms import *
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate,login
+from django.contrib.admin.views.decorators import staff_member_required
+from .forms import ProductForm
+from django.core.cache import cache
+from django.utils.timezone import now
+
 
 # Create your views here.
 
 def home(request):
-    products = Product.objects.filter(category='monitors')[:6] 
+    products = Product.objects.filter(category='monitors')[:6]  # Get latest 6 monitors for homepage
     return render(request, 'index.html', {'products': products})
 
 def product(request):
@@ -30,34 +35,48 @@ def product(request):
 def cart(request):
     return render(request, 'cart.html')
 
+@staff_member_required(login_url='/login/')
 def add_product(request):
-    if request.method == 'POST':
-        name = request.POST.get('name')
-        description = request.POST.get('description')
-        price = request.POST.get('price')
-        category = request.POST.get('category')
-        brand = request.POST.get('brand')
-        stock = request.POST.get('stock')
-        image = request.FILES.get('image')
-        
-        try:
-            product = Product.objects.create(
-                name=name,
-                description=description,
-                price=price,
-                category=category,
-                brand=brand,
-                stock=stock,
-                image=image
-            )
-            messages.success(request, f'Product "{name}" added successfully!')
-            return redirect('manage_products')
-        except Exception as e:
-            messages.error(request, f'Error adding product: {str(e)}')
-    
-    categories = Product.CATEGORY_CHOICES
-    return render(request, 'add_product.html', {'categories': categories})
+    form = ProductForm(request.POST or None, request.FILES or None)
 
+    if request.method == 'POST':
+        if form.is_valid():
+            form.save()
+            return redirect('manage_products')
+
+    return render(request, 'add_product.html', {'form': form})
+
+
+# @staff_member_required(login_url='/login/')
+# def add_product(request):
+#     if request.method == 'POST':
+#         name = request.POST.get('name')
+#         description = request.POST.get('description')
+#         price = request.POST.get('price')
+#         category = request.POST.get('category')
+#         brand = request.POST.get('brand')
+#         stock = request.POST.get('stock')
+#         image = request.FILES.get('image')
+        
+#         try:
+#             product = Product.objects.create(
+#                 name=name,
+#                 description=description,
+#                 price=price,
+#                 category=category,
+#                 brand=brand,
+#                 stock=stock,
+#                 image=image
+#             )
+#             messages.success(request, f'Product "{name}" added successfully!')
+#             return redirect('manage_products')
+#         except Exception as e:
+#             messages.error(request, f'Error adding product: {str(e)}')
+    
+#     categories = Product.CATEGORY_CHOICES
+#     return render(request, 'add_product.html', {'categories': categories})
+
+@staff_member_required(login_url='/login/')
 def delete_product(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     product_name = product.name
@@ -73,15 +92,16 @@ def delete_product(request, product_id):
     
     return redirect('manage_products')
 
+@staff_member_required(login_url='/login/')
 def manage_products(request):
     products = Product.objects.all()
     return render(request, 'manage_products.html', {'products': products})
 
+@staff_member_required(login_url='/login/')
 def edit_product(request, product_id):
     product = get_object_or_404(Product, id=product_id)
     
     if request.method == 'POST':
-        
         product.name = request.POST.get('name')
         product.description = request.POST.get('description')
         product.price = request.POST.get('price')
@@ -137,18 +157,40 @@ def register(request):
 
     return render(request, "register.html", {"form": form})
 
+# def login_user(request):
+#     error = None
+#     if request.method == "POST":
+#         username = request.POST.get("username")
+#         password = request.POST.get("password")
+        
+#         # التحقق من المستخدم
+#         user = authenticate(request, username=username, password=password)
+#         if user:
+#             login(request, user)  # تسجيل الدخول
+#             return redirect("home")  # غيّرها حسب الصفحة الرئيسية
+#         else:
+#             error = "Invalid username or password"
+
+#     return render(request, "login.html", {"error": error})
+
 def login_user(request):
-    error = None
+    ip = request.META.get('REMOTE_ADDR')
+    key = f"login_attempts_{ip}"
+    attempts = cache.get(key, 0)
+
+    if attempts >= 5:
+        return HttpResponse("Too many login attempts. Try again later.", status=429)
+
     if request.method == "POST":
         username = request.POST.get("username")
         password = request.POST.get("password")
-        
-        # التحقق من المستخدم
+
         user = authenticate(request, username=username, password=password)
         if user:
-            login(request, user)  # تسجيل الدخول
-            return redirect("home")  # غيّرها حسب الصفحة الرئيسية
+            cache.delete(key)
+            login(request, user)
+            return redirect("home")
         else:
-            error = "Invalid username or password"
+            cache.set(key, attempts + 1, timeout=300)
 
-    return render(request, "login.html", {"error": error})
+    return render(request, "login.html")
